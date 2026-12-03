@@ -45,7 +45,7 @@ fi
 HOST_ARCH=$(format_archname "$(uname -m)" tag)
 if [ "${target}" = "install" ]; then
     ARCH=$(format_archname "${BUILD_ARCH:-$(uname -m)}" tag) || {
-        echo "BUILD_ARCH=${BUILD_ARCH}: build one of amd64, arm64 or s390x at a time" >&2
+        echo "BUILD_ARCH=${BUILD_ARCH}: build one of amd64, arm64, s390x or ppc64le at a time" >&2
         exit 1
     }
 else
@@ -63,6 +63,7 @@ if [ "${ARCH}" != "${HOST_ARCH}" ]; then
     amd64) export CC=x86_64-linux-gnu-gcc ;;
     arm64) export CC=aarch64-linux-gnu-gcc ;;
     s390x) export CC=s390x-linux-gnu-gcc ;;
+    ppc64le) export CC=powerpc64le-linux-gnu-gcc ;;
     esac
     export CGO_ENABLED=${CGO_ENABLED:-1}
 

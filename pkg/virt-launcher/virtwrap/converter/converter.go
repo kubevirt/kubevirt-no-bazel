@@ -155,6 +155,7 @@ func Convert_v1_VirtualMachineInstance_To_api_Domain(vmi *v1.VirtualMachineInsta
 		compute.NewMemoryBackingConfigurator(c.Architecture.IsMemfdSupported()),
 		compute.RebootPolicyDomainConfigurator{},
 		compute.NewIOMMUFDConfigurator(c.IOMMUFDEnabled),
+		c.Architecture.Configurator(),
 	}
 
 	switch c.HypervisorName {

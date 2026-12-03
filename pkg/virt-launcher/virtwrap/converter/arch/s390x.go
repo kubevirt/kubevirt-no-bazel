@@ -87,3 +87,7 @@ func (converterS390X) IsMemfdSupported() bool {
 	// s390x does not support NUMA, and memfd requires a NUMA topology definition.
 	return false
 }
+
+func (converterS390X) Configurator() DomainConfigurator {
+	return noopDomainConfigurator{}
+}

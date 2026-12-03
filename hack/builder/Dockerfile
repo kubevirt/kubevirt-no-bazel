@@ -8,7 +8,7 @@ ARG SETUP_ENVTEST_VERSION=v0.24.1
 
 ENV BAZEL_VERSION=9.3.1
 # Keep in sync with the bazeldnf version in MODULE.bazel (hack/verify-rpm-deps.sh checks this).
-ENV BAZELDNF_VERSION=v0.99.2-rc2
+ENV BAZELDNF_VERSION=v0.99.2-rc3
 ENV GIMME_GO_VERSION=1.26.10
 ENV OPERATOR_COURIER_VERSION=2.1.11
 ENV SONOBUOY_VERSION=0.56.9
@@ -152,6 +152,7 @@ RUN case "${ARCH}" in \
         amd64) sha256=ad92813fec7c8e71682b16966b22ee32f5a7f45edd983a7e2794d14031e154bc ;; \
         arm64) sha256=0101691c1b2e33fd690b1466379919de157d7d11f079317430cfc850d72440af ;; \
         s390x) sha256=1492c6d2276490ecfac7a73793646f9c0b7f26ff8034ee86a4d40128309144b3 ;; \
+        ppc64le) sha256=eee5b852743480f6b23c8f8cbb0cfb63921774049c30b81050ea63bf8f045166 ;; \
         *) echo "no bazeldnf binary for ${ARCH}" >&2; exit 1 ;; \
     esac && \
     curl -sSfL -o /usr/bin/bazeldnf https://github.com/rmohr/bazeldnf/releases/download/${BAZELDNF_VERSION}/bazeldnf-${BAZELDNF_VERSION}-linux-${ARCH} && \
