@@ -2006,8 +2006,8 @@ var _ = Describe("Converter", func() {
 			}
 		},
 			Entry("when AutoattachGraphicsDevice is not set", nil, 1),
-			Entry("when AutoattachGraphicsDevice is true", pointer.P(true), 1),
-			Entry("without video and graphics when AutoattachGraphicsDevice is false", pointer.P(false), 0),
+			Entry("when AutoattachGraphicsDevice is true", new(true), 1),
+			Entry("without video and graphics when AutoattachGraphicsDevice is false", new(false), 0),
 		)
 
 		DescribeTable("should check video device", func(arch string) {

@@ -20,6 +20,8 @@ import (
 	"kubevirt.io/client-go/log"
 
 	v1 "kubevirt.io/api/core/v1"
+
+	"kubevirt.io/kubevirt/pkg/virt-launcher/virtwrap/api"
 )
 
 const (
@@ -28,6 +30,19 @@ const (
 	s390x   = "s390x"
 	ppc64le = "ppc64le"
 )
+
+// DomainConfigurator has the same method set as convertertypes.Configurator. It is declared here
+// because the converter types package imports this package.
+type DomainConfigurator interface {
+	Configure(vmi *v1.VirtualMachineInstance, domain *api.Domain) error
+}
+
+// noopDomainConfigurator is returned by the architectures that need no extra domain configuration.
+type noopDomainConfigurator struct{}
+
+func (noopDomainConfigurator) Configure(_ *v1.VirtualMachineInstance, _ *api.Domain) error {
+	return nil
+}
 
 type Converter interface {
 	GetArchitecture() string
@@ -43,6 +58,8 @@ type Converter interface {
 	SupportPCIHole64Disabling() bool
 	SupportPCIePlacement() bool
 	IsMemfdSupported() bool
+	// Configurator returns the architecture specific domain configurator.
+	Configurator() DomainConfigurator
 }
 
 func NewConverter(arch string) Converter {

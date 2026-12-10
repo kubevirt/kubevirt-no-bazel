@@ -797,20 +797,6 @@ var _ = Describe("Validating KubeVirtUpdate Admitter", func() {
 			Entry("with ExperimentalVirtiofsSupport", featuregate.VirtIOFSGate, featuregate.VirtioFsFeatureGateDiscontinueMessage),
 			Entry("with DisableMediatedDevicesHandling", featuregate.DisableMediatedDevicesHandling, "DisableMDEVConfiguration has been deprecated since v1.8.0"),
 		)
-
-		It("should not warn when archConfig is set for ppc64le", func() {
-			kv := v1.KubeVirt{
-				Spec: v1.KubeVirtSpec{
-					Configuration: v1.KubeVirtConfiguration{
-						ArchitectureConfiguration: &v1.ArchConfiguration{Ppc64le: &v1.ArchSpecificConfiguration{}},
-					},
-				},
-			}
-
-			response := admit(kv)
-			Expect(response).NotTo(BeNil())
-			Expect(response.Warnings).To(BeEmpty())
-		})
 	})
 
 	Context("Feature Gate Validation", func() {

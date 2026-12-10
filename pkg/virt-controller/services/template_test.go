@@ -4826,7 +4826,7 @@ var _ = Describe("Template", func() {
 		)
 
 		// libvirt needs SYS_RESOURCE to raise the QEMU RLIMIT_MEMLOCK on ppc64le guests. The decision follows the
-		// VMI architecture and only falls back to the cluster architecture when the VMI does not set one.
+		// VMI architecture, which the VMI mutating webhook defaults to the cluster default architecture.
 		DescribeTable("should only add SYS_RESOURCE to compute for ppc64le VMIs", func(clusterArch, vmiArch string, expectSysResource bool) {
 			config, kvStore, svc = configFactory(clusterArch)
 			vmi := api.NewMinimalVMI("fake-vmi")
@@ -4847,7 +4847,7 @@ var _ = Describe("Template", func() {
 			}
 			Fail("compute container not found")
 		},
-			Entry("ppc64le cluster, VMI architecture unset", "ppc64le", "", true),
+			Entry("ppc64le cluster, VMI architecture unset", "ppc64le", "", false),
 			Entry("amd64 cluster, VMI architecture unset", "amd64", "", false),
 			Entry("ppc64le cluster, ppc64le VMI", "ppc64le", "ppc64le", true),
 			Entry("amd64 cluster, ppc64le VMI", "amd64", "ppc64le", true),
@@ -4863,7 +4863,7 @@ var _ = Describe("Template", func() {
 
 			vmi := api.NewMinimalVMI("fake-vmi")
 			vmi.Spec.Architecture = arch
-			vmi.Spec.Domain.Devices.LogSerialConsole = pointer.P(true)
+			vmi.Spec.Domain.Devices.LogSerialConsole = new(true)
 			vmi.Annotations = map[string]string{
 				hooks.HookSidecarListAnnotationName: `[{"args": ["--version", "v1alpha2"],"image": "test/test:test", "imagePullPolicy": "IfNotPresent"}]`,
 			}
@@ -4887,8 +4887,8 @@ var _ = Describe("Template", func() {
 			unprivilegedCtx := func() *k8sv1.SecurityContext {
 				return &k8sv1.SecurityContext{
 					RunAsUser:                pointer.P(int64(util.NonRootUID)),
-					RunAsNonRoot:             pointer.P(true),
-					AllowPrivilegeEscalation: pointer.P(false),
+					RunAsNonRoot:             new(true),
+					AllowPrivilegeEscalation: new(false),
 					Capabilities:             &k8sv1.Capabilities{Drop: dropAll},
 				}
 			}
@@ -4899,33 +4899,31 @@ var _ = Describe("Template", func() {
 				"volumecontainerdisk-init": unprivilegedCtx(),
 			}
 			computeCaps := []k8sv1.Capability{CAP_NET_BIND_SERVICE}
+			if arch == "ppc64le" {
+				computeCaps = append(computeCaps, CAP_SYS_RESOURCE)
+			}
 			if nonRoot {
 				nonRootCtx := func(caps *k8sv1.Capabilities) *k8sv1.SecurityContext {
 					return &k8sv1.SecurityContext{
 						RunAsUser:                pointer.P(int64(util.NonRootUID)),
 						RunAsGroup:               pointer.P(int64(util.NonRootUID)),
-						RunAsNonRoot:             pointer.P(true),
-						AllowPrivilegeEscalation: pointer.P(false),
+						RunAsNonRoot:             new(true),
+						AllowPrivilegeEscalation: new(false),
 						Capabilities:             caps,
 					}
-				}
-				if arch == "ppc64le" {
-					computeCaps = append(computeCaps, CAP_SYS_RESOURCE)
 				}
 				expected["compute"] = nonRootCtx(&k8sv1.Capabilities{Add: computeCaps, Drop: dropAll})
 				expected["hook-sidecar-0"] = nonRootCtx(&k8sv1.Capabilities{Drop: dropAll})
 				expected["container-disk-binary"] = nonRootCtx(&k8sv1.Capabilities{Drop: dropAll})
 			} else {
+				// a root launcher also gets CAP_SYS_NICE, which comes before CAP_SYS_RESOURCE
+				computeCaps = slices.Insert(computeCaps, 1, CAP_SYS_NICE)
 				rootCtx := func(caps *k8sv1.Capabilities) *k8sv1.SecurityContext {
 					return &k8sv1.SecurityContext{
-						RunAsUser:    pointer.P(int64(0)),
-						RunAsNonRoot: pointer.P(false),
+						RunAsUser:    new(int64(0)),
+						RunAsNonRoot: new(false),
 						Capabilities: caps,
 					}
-				}
-				computeCaps = append(computeCaps, CAP_SYS_NICE)
-				if arch == "ppc64le" {
-					computeCaps = append(computeCaps, CAP_SYS_RESOURCE)
 				}
 				expected["compute"] = rootCtx(&k8sv1.Capabilities{Add: computeCaps})
 				expected["hook-sidecar-0"] = rootCtx(nil)

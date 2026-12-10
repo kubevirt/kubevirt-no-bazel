@@ -155,10 +155,7 @@ func Convert_v1_VirtualMachineInstance_To_api_Domain(vmi *v1.VirtualMachineInsta
 		compute.NewMemoryBackingConfigurator(c.Architecture.IsMemfdSupported()),
 		compute.RebootPolicyDomainConfigurator{},
 		compute.NewIOMMUFDConfigurator(c.IOMMUFDEnabled),
-	}
-
-	if architecture == "ppc64le" {
-		configurators = append(configurators, compute.PPC64LEMachineDomainConfigurator{})
+		c.Architecture.Configurator(),
 	}
 
 	switch c.HypervisorName {
