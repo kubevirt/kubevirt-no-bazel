@@ -22,6 +22,7 @@ import (
 	v1 "kubevirt.io/api/core/v1"
 
 	"kubevirt.io/kubevirt/pkg/libvmi"
+	"kubevirt.io/kubevirt/pkg/virt-launcher/virtwrap/api"
 )
 
 var _ = Describe("Arch Converter", func() {
@@ -33,7 +34,25 @@ var _ = Describe("Arch Converter", func() {
 		Entry("amd64", "amd64", converterAMD64{}),
 		Entry("arm64", "arm64", converterARM64{}),
 		Entry("s390x", "s390x", converterS390X{}),
+		Entry("ppc64le", "ppc64le", converterPPC64{}),
 		Entry("unknown", "unknown", converterAMD64{}),
+	)
+
+	DescribeTable("Configurator", func(arch string, expectLargeDecrementerOff bool) {
+		domain := &api.Domain{}
+		Expect(NewConverter(arch).Configurator().Configure(libvmi.New(), domain)).To(Succeed())
+
+		if expectLargeDecrementerOff {
+			Expect(domain.Spec.QEMUCmd).ToNot(BeNil())
+			Expect(domain.Spec.QEMUCmd.QEMUArg).To(ContainElements(api.Arg{Value: "-machine"}, api.Arg{Value: "cap-large-decr=off"}))
+		} else {
+			Expect(domain).To(Equal(&api.Domain{}))
+		}
+	},
+		Entry("should not change the domain on amd64", "amd64", false),
+		Entry("should not change the domain on arm64", "arm64", false),
+		Entry("should not change the domain on s390x", "s390x", false),
+		Entry("should disable the large decrementer on ppc64le", "ppc64le", true),
 	)
 
 	Context("IsUSBNeeded on AMD64", func() {

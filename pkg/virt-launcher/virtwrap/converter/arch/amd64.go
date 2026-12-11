@@ -100,3 +100,7 @@ func (converterAMD64) SupportPCIePlacement() bool {
 func (converterAMD64) IsMemfdSupported() bool {
 	return true
 }
+
+func (converterAMD64) Configurator() DomainConfigurator {
+	return noopDomainConfigurator{}
+}

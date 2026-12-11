@@ -96,6 +96,21 @@ var _ = Describe("Container spec renderer", func() {
 					ConsistOf(k8sv1.Capability(CAP_NET_BIND_SERVICE)))
 			})
 		})
+
+		DescribeTable("SYS_RESOURCE is only requested for ppc64le VMIs", func(arch string, nonRoot bool, expected []k8sv1.Capability) {
+			vmi := simplestVMI()
+			vmi.Spec.Architecture = arch
+			if nonRoot {
+				vmi.Status.RuntimeUser = nonRootUser
+			}
+			specRenderer = NewContainerSpecRenderer(containerName, img, pullPolicy, WithCommand(exampleCommand), WithCapabilities(vmi))
+			Expect(specRenderer.Render().SecurityContext.Capabilities.Add).To(ConsistOf(expected))
+		},
+			Entry("root amd64", "amd64", false, []k8sv1.Capability{CAP_NET_BIND_SERVICE, CAP_SYS_NICE}),
+			Entry("root ppc64le", "ppc64le", false, []k8sv1.Capability{CAP_NET_BIND_SERVICE, CAP_SYS_NICE, CAP_SYS_RESOURCE}),
+			Entry("non-root amd64", "amd64", true, []k8sv1.Capability{CAP_NET_BIND_SERVICE}),
+			Entry("non-root ppc64le", "ppc64le", true, []k8sv1.Capability{CAP_NET_BIND_SERVICE, CAP_SYS_RESOURCE}),
+		)
 	})
 
 	Context("with volume devices option", func() {

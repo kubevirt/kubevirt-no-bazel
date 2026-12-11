@@ -77,3 +77,7 @@ func (converterARM64) SupportPCIePlacement() bool {
 func (converterARM64) IsMemfdSupported() bool {
 	return true
 }
+
+func (converterARM64) Configurator() DomainConfigurator {
+	return noopDomainConfigurator{}
+}

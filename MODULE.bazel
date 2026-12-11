@@ -16,16 +16,16 @@ bazel_dep(name = "hermetic_launcher", version = "0.0.15")
 bazel_dep(name = "buildifier_prebuilt", version = "8.2.1.2")
 bazel_dep(name = "rules_go", version = "0.60.0", repo_name = "io_bazel_rules_go")
 bazel_dep(name = "gazelle", version = "0.50.0", repo_name = "bazel_gazelle")
-bazel_dep(name = "bazeldnf", version = "0.99.2-rc2")
+bazel_dep(name = "bazeldnf", version = "0.99.2-rc3")
 
 # TODO: Drop archive_override once bazeldnf >= 0.99.2 is published to the
 # Bazel Central Registry without non-dev go_deps in its MODULE.bazel.
 archive_override(
     module_name = "bazeldnf",
-    integrity = "sha256-sWREYYR7m1gn8ymMf7HTSdPeMfpCqVk55mzRSDjvhvU=",
+    integrity = "sha256-6WqWlOxp8L474Ph3X4KfhqMrUmiB2K85yuHmyL6m0zE=",
     patch_cmds = ["sed '/^# if someone wants to build/,$d' MODULE.bazel > MODULE.bazel.tmp && mv MODULE.bazel.tmp MODULE.bazel"],
-    strip_prefix = "bazeldnf-v0.99.2-rc2",
-    urls = ["https://github.com/rmohr/bazeldnf/releases/download/v0.99.2-rc2/bazeldnf-v0.99.2-rc2.tar.gz"],
+    strip_prefix = "bazeldnf-v0.99.2-rc3",
+    urls = ["https://github.com/rmohr/bazeldnf/releases/download/v0.99.2-rc3/bazeldnf-v0.99.2-rc3.tar.gz"],
 )
 
 # Keep in sync with GIMME_GO_VERSION in hack/builder/Dockerfile* (see docs/update-go-version.md).
@@ -92,6 +92,14 @@ _http_file(
 )
 
 _http_file(
+    name = "alpine_image_ppc64le",
+    sha256 = "cda94ea724db49e4b92a304edf98ba71fc3a11fcac7334b3b210c56eeabb80f6",
+    urls = [
+        "https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/ppc64le/alpine-standard-3.20.9-ppc64le.iso",
+    ],
+)
+
+_http_file(
     name = "alpine_image_s390x",
     sha256 = "4ca1462252246d53e4949523b87fcea088e8b4992dbd6df792818c5875069b16",
     urls = [
@@ -154,6 +162,13 @@ pull(
 pull(
     name = "go_image_base_aarch64",
     digest = "sha256:94d5278016c07e4e328da0a983823b92a2341df326d59de3408b8c6fd50bb4b3",
+    registry = "gcr.io",
+    repository = "distroless/base-debian12",
+)
+
+pull(
+    name = "go_image_base_ppc64le",
+    digest = "sha256:36176a978c3373552c797b50f5bba74f99b7b767f9738e33df380b3edefd8d09",
     registry = "gcr.io",
     repository = "distroless/base-debian12",
 )

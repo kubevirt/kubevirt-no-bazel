@@ -36,6 +36,7 @@ case ${PLATFORM} in
 x86_64* | i?86_64* | amd64*) BUILD_ARCH=${BUILD_ARCH:-amd64} ;;
 aarch64* | arm64*) BUILD_ARCH=${BUILD_ARCH:-arm64} ;;
 s390x) BUILD_ARCH=${BUILD_ARCH:-s390x} ;;
+ppc64le) BUILD_ARCH=${BUILD_ARCH:-ppc64le} ;;
 *)
     echo "Unsupported architecture: ${PLATFORM}"
     exit 1
@@ -101,6 +102,12 @@ s390x)
 
     # Cirros not available for s390x
     echo "Skipping cirros images (not available for s390x)"
+    ;;
+ppc64le)
+    build_container_disk "alpine-container-disk-demo" "alpine_image_ppc64le"
+
+    # Cirros not available for ppc64le
+    echo "Skipping cirros images (not available for ppc64le)"
     ;;
 esac
 

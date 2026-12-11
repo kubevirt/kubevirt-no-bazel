@@ -296,5 +296,10 @@ func requiredCapabilities(vmi *v1.VirtualMachineInstance) []k8sv1.Capability {
 		capabilities = append(capabilities, CAP_SYS_NICE)
 	}
 
+	if vmi.Spec.Architecture == "ppc64le" {
+		// libvirt raises the QEMU RLIMIT_MEMLOCK with prlimit() for pseries guests, which needs CAP_SYS_RESOURCE.
+		capabilities = append(capabilities, CAP_SYS_RESOURCE)
+	}
+
 	return capabilities
 }
